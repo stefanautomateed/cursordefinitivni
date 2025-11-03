@@ -1,28 +1,15 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect } from "react";
 import { Eye, RefreshCw } from "lucide-react";
 import { useEditorStore } from "@/lib/store";
 
 export default function Preview() {
   const { previewHtml, generatePreview } = useEditorStore();
-  const iframeRef = useRef<HTMLIFrameElement>(null);
 
   useEffect(() => {
     generatePreview();
   }, [generatePreview]);
-
-  useEffect(() => {
-    if (iframeRef.current && previewHtml) {
-      const iframe = iframeRef.current;
-      const doc = iframe.contentDocument || iframe.contentWindow?.document;
-      if (doc) {
-        doc.open();
-        doc.write(previewHtml);
-        doc.close();
-      }
-    }
-  }, [previewHtml]);
 
   return (
     <div className="flex-1 flex flex-col bg-black/20">
@@ -42,9 +29,10 @@ export default function Preview() {
 
       <div className="flex-1 bg-white">
         <iframe
-          ref={iframeRef}
+          key={previewHtml}
+          srcDoc={previewHtml}
           className="w-full h-full border-0"
-          sandbox="allow-scripts"
+          sandbox="allow-scripts allow-same-origin"
           title="Preview"
         />
       </div>
